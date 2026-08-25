@@ -1,0 +1,45 @@
+.chip-verificada {
+  background: #d4edda;
+  color: #155724;
+}
+
+.telefono-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.telefono-item .telefono-remove {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #fff;
+  color: #374151;
+  line-height: 1;
+}
+
+.telefono-item .telefono-remove:hover:not(:disabled) {
+  background: #111827;
+  border-color: #111827;
+  color: #fff;
+}
+
+.telefono-form {
+  flex-direction: row;
+  margin-top: 12px;
+}
+
+.telefono-form input {
+  flex: 1;
+}
+
+.telefono-form button {
+  margin-top: 0;
+  white-space: nowrap;
+}

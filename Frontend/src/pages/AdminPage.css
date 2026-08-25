@@ -1,0 +1,169 @@
+.admin-page {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 1rem 0;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.section-header h1,
+.section-header h2 {
+  margin: 0;
+}
+
+.admin-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.admin-tab {
+  display: inline-block;
+  padding: 0.5rem 1.1rem;
+  border-radius: 8px;
+  background: #e5e7eb;
+  color: #111827;
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.admin-tab:hover {
+  background: #d1d5db;
+}
+
+.admin-tab.active {
+  background: #111827;
+  color: #fff;
+}
+
+.btn-sm {
+  padding: 6px 12px;
+  margin-top: 0;
+  font-size: 14px;
+}
+
+.btn-danger {
+  background: #c0392b;
+}
+
+.btn-danger:hover {
+  background: #a93226;
+}
+
+.estadio-card-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sector-list {
+  margin-top: 0.8rem;
+  border-top: 1px solid #e5e7eb;
+  padding-top: 0.8rem;
+}
+
+.sector-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.sector-row .sector-name {
+  min-width: 140px;
+}
+
+.sector-row input {
+  width: 90px;
+}
+
+.inline-success {
+  color: #16a34a;
+  font-size: 0.85rem;
+}
+
+.inline-error {
+  color: #991b1b;
+  font-size: 0.85rem;
+}
+
+.partido-card-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.partido-meta {
+  margin: 0.2rem 0 0;
+  font-size: 0.9rem;
+}
+
+.partido-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.delete-error {
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.modal-card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 1.5rem;
+  width: 100%;
+  max-width: 460px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-card h3 {
+  margin-top: 0;
+  margin-bottom: 0.75rem;
+}
+
+.modal-card label {
+  display: block;
+  font-size: 0.9rem;
+  color: #374151;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.precio-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.precio-row .sector-name {
+  min-width: 140px;
+}
+
+.precio-row input {
+  width: 100px;
+}

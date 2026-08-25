@@ -1,0 +1,31 @@
+# Claude
+.claude/
+CLAUDE.local.md
+CLAUDE.md
+.agent
+.agents
+
+# Env
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+vendor/
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Builds
+dist/
+build/
+*.log
+
+# OS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/

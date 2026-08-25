@@ -1,0 +1,174 @@
+.entrada-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: transform 0.15s ease;
+}
+
+.entrada-card:hover {
+  transform: translateY(-2px);
+}
+
+.entrada-card.consumida {
+  opacity: 0.6;
+  background: #f9fafb;
+}
+
+.entrada-card.transferencia-pendiente {
+  opacity: 0.7;
+  background: #fffbeb;
+  border-color: #fcd34d;
+}
+
+.entrada-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 14px;
+  gap: 12px;
+}
+
+.entrada-match {
+  font-size: 17px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.entrada-badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.entrada-badge.disponible {
+  background: #d4edda;
+  color: #155724;
+}
+
+.entrada-badge.consumida {
+  background: #e5e7eb;
+  color: #6b7280;
+}
+
+.entrada-badge.pendiente {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.entrada-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px 16px;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.entrada-detail-item label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #9ca3af;
+  margin-bottom: 2px;
+}
+
+.entrada-detail-item span {
+  font-size: 14px;
+  color: #374151;
+}
+
+/* Botones de acción */
+.entrada-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.entrada-actions button {
+  margin-top: 0;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+
+.btn-qr {
+  background: #111827;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 14px;
+  cursor: pointer;
+  margin-top: 0;
+}
+
+.btn-qr:hover {
+  background: #374151;
+}
+
+
+/* QR box */
+.qr-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 24px 20px 20px;
+  margin-top: 16px;
+  gap: 12px;
+}
+
+.qr-canvas {
+  padding: 14px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  transition: box-shadow 0.15s;
+}
+
+.qr-canvas:hover {
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+}
+
+.qr-timer {
+  font-size: 13px;
+  color: #6b7280;
+  margin: 0;
+}
+
+.qr-timer span {
+  font-weight: 700;
+  color: #374151;
+}
+
+.qr-code-text {
+  font-family: monospace;
+  font-size: 11px;
+  color: #9ca3af;
+  word-break: break-all;
+  text-align: center;
+  max-width: 260px;
+  margin: 0;
+}
+
+/* Transfer form */
+.transfer-form {
+  margin-top: 16px;
+  padding: 16px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}

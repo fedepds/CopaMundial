@@ -1,0 +1,168 @@
+.completar-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 48px 20px;
+}
+
+.completar-card {
+  width: 100%;
+  max-width: 540px;
+  background: white;
+  padding: 40px;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.completar-card .login-logo {
+  display: block;
+  width: 80px;
+  margin: 0 auto 20px;
+}
+
+.completar-card h1 {
+  text-align: center;
+  font-size: 22px;
+  margin-bottom: 6px;
+}
+
+.completar-subtitle {
+  text-align: center;
+  color: #6b7280;
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+
+.completar-email {
+  text-align: center;
+  color: #374151;
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+.completar-section {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6b7280;
+  margin: 20px 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.completar-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.completar-grid .field-full {
+  grid-column: 1 / -1;
+}
+
+.completar-card label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 4px;
+}
+
+.completar-card input,
+.completar-card select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: border-color 0.15s;
+}
+
+.completar-card input:focus,
+.completar-card select:focus {
+  outline: none;
+  border-color: #111827;
+}
+
+.completar-card .field {
+  display: flex;
+  flex-direction: column;
+}
+
+.completar-footer {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.completar-footer button[type="submit"] {
+  width: 100%;
+  padding: 12px;
+  font-size: 15px;
+  margin-top: 0;
+}
+
+.completar-footer .logout {
+  margin-top: 0;
+  background: transparent;
+  color: #6b7280;
+  border: 1px solid #d1d5db;
+  font-size: 13px;
+  padding: 8px;
+}
+
+.completar-footer .logout:hover {
+  background: #f9fafb;
+}
+
+.telefono-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.telefono-row input {
+  flex: 1;
+}
+
+.telefono-row .error {
+  flex-basis: 100%;
+}
+
+.telefono-remove {
+  width: 32px;
+  height: 32px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #fff;
+  color: #374151;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.telefono-remove:hover {
+  background: #111827;
+  border-color: #111827;
+  color: #fff;
+}
+
+.telefono-add {
+  border: 1px solid #2563eb;
+  border-radius: 6px;
+  background: #fff;
+  color: #2563eb;
+  cursor: pointer;
+  padding: 6px 12px;
+  font-size: 0.9rem;
+}
+
+.telefono-add:hover {
+  background: #111827;
+  border-color: #111827;
+  color: #fff;
+}

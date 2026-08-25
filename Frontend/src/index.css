@@ -1,0 +1,245 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f3f4f6;
+  color: #111827;
+}
+
+#root {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+
+h1 {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+h2 {
+  margin-top: 32px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+p {
+  margin: 6px 0;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+input,
+select {
+  padding: 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 15px;
+  width: 100%;
+}
+
+button {
+  padding: 10px 14px;
+  background: #111827;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+button:hover {
+  background: #374151;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 16px;
+  margin: 12px 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  transition: 0.15s ease;
+}
+
+.error {
+  background: #fee2e2;
+  color: #991b1b;
+  padding: 12px;
+  border-radius: 8px;
+  margin: 12px 0;
+}
+
+.logout {
+  background: #6b7280;
+  margin-top: 24px;
+}
+
+.card.estado-pendiente {
+  border-left: 4px solid #f59e0b;
+  background: #fffbf0;
+}
+
+.card.estado-confirmada {
+  border-left: 4px solid #10b981;
+  background: #f0fdf4;
+}
+
+.card.estado-rechazada {
+  border-left: 4px solid #ef4444;
+  background: #fef2f2;
+}
+
+.card .estado span {
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.card .estado-pendiente {
+  background: #fef3cd;
+  color: #856404;
+}
+
+.card .estado-confirmada {
+  background: #d4edda;
+  color: #155724;
+}
+
+.card .estado-rechazada {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+.chip {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: bold;
+  vertical-align: middle;
+}
+
+.chip-agotado {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+/* Partido agotado: se ve deshabilitado pero sigue siendo clickeable. */
+.card-agotado {
+  opacity: 0.55;
+  background: #f9fafb;
+  filter: grayscale(0.4);
+}
+
+.card-agotado:hover {
+  opacity: 0.75;
+}
+
+.success {
+  background: #d4edda;
+  color: #155724;
+  padding: 12px;
+  border-radius: 8px;
+  margin: 12px 0;
+}
+
+.card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.card-actions button {
+  padding: 8px 12px;
+  font-size: 14px;
+  margin-top: 0;
+}
+
+.transfer-btn {
+  background: #3b82f6;
+  padding: 8px 12px;
+  font-size: 14px;
+  margin-top: 12px;
+}
+
+.transfer-btn:hover {
+  background: #2563eb;
+}
+
+.transfer-form {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.accept-btn {
+  background: #10b981;
+}
+
+.accept-btn:hover {
+  background: #059669;
+}
+
+.reject-btn {
+  background: #ef4444;
+}
+
+.reject-btn:hover {
+  background: #dc2626;
+}
+
+.cancel-btn {
+  background: #6b7280;
+}
+
+.cancel-btn:hover {
+  background: #4b5563;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  margin-bottom: 24px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+th,
+td {
+  padding: 12px;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
+}
+
+th {
+  background: #111827;
+  color: white;
+}
+
+tr:hover {
+  background: #f9fafb;
+}
