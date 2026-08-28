@@ -1,8 +1,11 @@
 import { z } from 'zod'
 
 const requerido = (msg) => z.string().trim().min(1, msg)
-const nombres = (msg) => z.string().trim().regex(/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$/, msg)
-const contacto = (msg) => z.string().trim().regex(/^[0-9\+\-\s\(\)]+$/, msg)
+// \p{L} + \p{M} en vez de una clase sólo española: el mundial es de 48 países y
+// la clase vieja rechazaba Jean-Pierre, O'Brien, N'Golo, Ødegaard y Şahin,
+// dejándolos trabados para siempre en /completar-perfil.
+const nombres = (msg) => z.string().trim().regex(/^[\p{L}\p{M}\s'’-]+$/u, msg)
+const contacto = (msg) => z.string().trim().regex(/^[0-9+\s()-]+$/, msg)
 const postalCode = (msg) => z.string().trim().regex(/^[0-9]{4,5}$/, msg)
 
 // Campos compartidos entre registro y completar perfil.

@@ -157,6 +157,22 @@ def comprar_entrada(id_partido, id_sector_array, mail_comprador):
     }, None
 
 
+def cancelar_compra(id_compra, mail_cliente):
+    """Deshace una compra confirmada. Toda la decision vive en sp_cancelar_compra, que
+    relee bajo FOR UPDATE: chequear aca si la compra es cancelable seria un TOCTOU contra
+    una transferencia o una validacion en puerta entrando en paralelo."""
+    out, error = _proc("sp_cancelar_compra", [id_compra, mail_cliente, 0])
+    if error:
+        return None, error
+
+    return {
+        "idCompra": id_compra,
+        # float(): Flask serializa Decimal como string y el front hace .toFixed()/plata()
+        "montoReembolsado": float(out[2]),
+        "mensaje": "Compra cancelada. Las entradas volvieron a estar disponibles.",
+    }, None
+
+
 def transferir_entrada(id_entrada, mail_emisor, mail_receptor):
 
     if mail_emisor == mail_receptor:

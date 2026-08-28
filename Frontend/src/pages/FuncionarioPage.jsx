@@ -1,15 +1,18 @@
 import { useState, useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { Html5Qrcode } from 'html5-qrcode'
-import { clearSession, getUser } from '../api/auth'
+import { getUser } from '../api/auth'
 import { validarEntrada } from '../api/funcionario'
-import Navbar from '../components/Navbar'
+import './FuncionarioPage.css'
 
 function QrScanner({ onScan, onError }) {
   const onScanRef = useRef(onScan)
   const onErrorRef = useRef(onError)
-  onScanRef.current = onScan
-  onErrorRef.current = onError
+
+  // Sin deps: se refrescan después de cada commit, nunca durante el render.
+  useEffect(() => {
+    onScanRef.current = onScan
+    onErrorRef.current = onError
+  })
 
   useEffect(() => {
     const scanner = new Html5Qrcode('qr-reader')
@@ -17,7 +20,7 @@ function QrScanner({ onScan, onError }) {
     let scanDone = false
     let cleanupCalled = false
 
-    const safeStop = () => scanner.stop().catch(() => {}).finally(() => { try { scanner.clear() } catch {} })
+    const safeStop = () => scanner.stop().catch(() => {}).finally(() => { try { scanner.clear() } catch { /* ya estaba limpio */ } })
 
     scanner
       .start(
@@ -35,7 +38,7 @@ function QrScanner({ onScan, onError }) {
         if (cleanupCalled) safeStop()
       })
       .catch((err) => {
-        if (!cleanupCalled) onErrorRef.current(err?.message || 'No se pudo acceder a la cámara')
+        if (!cleanupCalled) onErrorRef.current(err?.message || 'No se pudo acceder a la cámara. Revisá los permisos del navegador.')
       })
 
     return () => {
@@ -44,32 +47,35 @@ function QrScanner({ onScan, onError }) {
     }
   }, [])
 
-  return <div id="qr-reader" style={{ width: '100%', maxWidth: 320 }} />
+  return <div id="qr-reader" className="qr-reader" />
 }
 
 export default function FuncionarioPage() {
-  const navigate = useNavigate()
   const user = getUser()
 
   const [codigo, setCodigo] = useState('')
   const [mensaje, setMensaje] = useState('')
   const [error, setError] = useState('')
   const [scanning, setScanning] = useState(false)
+  const [validando, setValidando] = useState(false)
 
   async function validar(valor) {
     setMensaje('')
     setError('')
 
     if (!valor) {
-      setError('Ingresá o escaneá un código')
+      setError('Ingresá o escaneá un código para validar.')
       return
     }
 
+    setValidando(true)
     try {
       const data = await validarEntrada(valor)
       setMensaje(data.mensaje)
     } catch (err) {
       setError(err.message)
+    } finally {
+      setValidando(false)
     }
   }
 
@@ -86,49 +92,41 @@ export default function FuncionarioPage() {
 
   return (
     <>
-      <Navbar />
-    <div>
       <h1>Panel de funcionario</h1>
-
       <p>Bienvenido, {user?.nombre}</p>
 
       <h2>Validar entrada</h2>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', maxWidth: '480px', margin: '0 auto' }}>
+      <div className="validar-panel">
         <button onClick={() => { setError(''); setMensaje(''); setScanning(s => !s) }}>
           {scanning ? 'Detener cámara' : 'Escanear con cámara'}
         </button>
 
-        {scanning && (
-          <div>
-            <QrScanner onScan={handleScan} onError={handleScanError} />
-          </div>
-        )}
+        {scanning && <QrScanner onScan={handleScan} onError={handleScanError} />}
 
+        <label htmlFor="codigo">Código de la entrada</label>
         <input
+          id="codigo"
+          name="codigo"
           type="text"
-          placeholder="Token"
+          autoComplete="off"
+          spellCheck={false}
+          translate="no"
+          placeholder="Pegá el código acá"
           value={codigo}
           onChange={(e) => setCodigo(e.target.value)}
         />
 
-        <button onClick={() => validar(codigo)}>
-          Validar entrada
+        <button onClick={() => validar(codigo)} disabled={validando}>
+          {validando ? 'Validando…' : 'Validar entrada'}
         </button>
 
-        {mensaje && (
-          <div style={{ background: '#d4edda', color: '#155724', border: '1px solid #b8dfc8', borderRadius: '12px', padding: '20px 24px', fontSize: '20px', fontWeight: '700', textAlign: 'center' }}>
-            ✓ {mensaje}
-          </div>
-        )}
-
-        {error && (
-          <div style={{ background: '#fde8e8', color: '#991b1b', border: '1px solid #f5c6c6', borderRadius: '12px', padding: '20px 24px', fontSize: '20px', fontWeight: '700', textAlign: 'center' }}>
-            ✕ {error}
-          </div>
-        )}
+        {/* assertive: es el feedback del escaneo, tiene que interrumpir. */}
+        <div aria-live="assertive">
+          {mensaje && <p className="success resultado">✓ {mensaje}</p>}
+          {error && <p className="error resultado">✕ {error}</p>}
+        </div>
       </div>
-    </div>
     </>
   )
 }

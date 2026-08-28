@@ -290,4 +290,107 @@ BEGIN
     COMMIT;
 END$$
 
+-- ------------------------------------------------------------
+-- sp_cancelar_compra
+-- Deshace una compra confirmada: devuelve las entradas al stock y
+-- marca la compra como Cancelada. "Devolver al stock" es literal
+-- porque el stock no es un contador: una Entrada esta disponible
+-- cuando mailCliente e idCompra son NULL (asi la cuentan
+-- get_proximos_partidos y get_partido), asi que soltar esas dos
+-- columnas revierte exactamente lo que hizo sp_comprar_entradas.
+--
+-- Las entradas se lockean con FOR UPDATE antes de decidir sobre
+-- ellas: transferir_entrada y sp_validar_entrada toman el mismo
+-- lock sobre Entrada, asi que cancelar se serializa contra las dos
+-- y no queda ventana TOCTOU entre el chequeo y la liberacion.
+-- ------------------------------------------------------------
+DROP PROCEDURE IF EXISTS sp_cancelar_compra$$
+CREATE PROCEDURE sp_cancelar_compra(
+    IN  p_idCompra         INT,
+    IN  p_mailCliente      VARCHAR(150),
+    OUT p_montoReembolsado DECIMAL(10,2)
+)
+BEGIN
+    DECLARE v_mailCompra VARCHAR(150);
+    DECLARE v_estado     INT;
+    DECLARE v_entradas   INT;
+    DECLARE v_consumidas INT;
+    DECLARE v_ajenas     INT;
+
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    START TRANSACTION;
+
+    SELECT mailCliente, idEstadoCompra, montoTotal
+      INTO v_mailCompra, v_estado, p_montoReembolsado
+    FROM Compra
+    WHERE idCompra = p_idCompra
+    FOR UPDATE;
+
+    IF v_estado IS NULL THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'La compra no existe';
+    ELSEIF v_mailCompra <> p_mailCliente THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'La compra no te pertenece';
+    ELSEIF v_estado <> 2 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Solo se pueden cancelar compras confirmadas';
+    END IF;
+
+    -- Una sola pasada lockeada saca las tres cosas que hacen falta. El IS NULL en
+    -- v_ajenas es defensivo: una entrada de una compra confirmada siempre tiene dueno,
+    -- y si no lo tiene la compra esta en un estado que no corresponde revertir a ciegas.
+    SELECT COUNT(*),
+           SUM(consumido),
+           SUM(mailCliente IS NULL OR mailCliente <> p_mailCliente)
+      INTO v_entradas, v_consumidas, v_ajenas
+    FROM Entrada
+    WHERE idCompra = p_idCompra
+    FOR UPDATE;
+
+    IF v_entradas = 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'La compra no tiene entradas para devolver';
+    END IF;
+
+    IF v_consumidas > 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'La compra tiene entradas ya consumidas, no se puede cancelar';
+    END IF;
+
+    -- Una entrada aceptada en una transferencia sigue apuntando a esta compra pero ya
+    -- es de otro cliente: soltarla se la sacaria a un tercero.
+    IF v_ajenas > 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Alguna entrada ya fue transferida a otro cliente';
+    END IF;
+
+    IF EXISTS (
+        SELECT 1
+        FROM Entrada e
+        JOIN Partido p ON p.idPartido = e.idPartido
+        WHERE e.idCompra = p_idCompra AND p.fecha_hora <= NOW()
+    ) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'El partido ya se jugo, no se puede cancelar la compra';
+    END IF;
+
+    -- Sin esto la transferencia pendiente quedaria apuntando a una entrada sin dueno,
+    -- lista para que el receptor la acepte y se quede con una entrada ya reembolsada.
+    IF EXISTS (
+        SELECT 1
+        FROM Transferencia t
+        JOIN Entrada e ON e.idEntrada = t.idEntrada
+        WHERE e.idCompra = p_idCompra AND t.idEstadoTransferencia = 1
+    ) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Hay una transferencia pendiente sobre alguna entrada de esta compra';
+    END IF;
+
+    UPDATE Entrada
+    SET mailCliente = NULL, idCompra = NULL, idEstadoIdentidad = NULL
+    WHERE idCompra = p_idCompra;
+
+    UPDATE Compra SET idEstadoCompra = 3 WHERE idCompra = p_idCompra;
+
+    COMMIT;
+END$$
+
 DELIMITER ;

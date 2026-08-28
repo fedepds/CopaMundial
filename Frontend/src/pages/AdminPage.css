@@ -1,13 +1,19 @@
 .admin-page {
   max-width: 700px;
   margin: 0 auto;
-  padding: 1rem 0;
+}
+
+.admin-saludo {
+  color: var(--texto-suave);
+  font-size: var(--t-chico);
 }
 
 .section-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
   margin-bottom: 1rem;
 }
 
@@ -18,6 +24,7 @@
 
 .admin-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   margin-bottom: 1.5rem;
 }
@@ -25,45 +32,46 @@
 .admin-tab {
   display: inline-block;
   padding: 0.5rem 1.1rem;
-  border-radius: 8px;
-  background: #e5e7eb;
-  color: #111827;
-  font-size: 15px;
+  border-radius: var(--r-control);
+  background: var(--borde);
+  color: var(--gris-900);
+  font-size: var(--t-base);
   text-decoration: none;
 }
 
-.admin-tab:hover {
-  background: #d1d5db;
+@media (hover: hover) {
+  .admin-tab:hover {
+    background: var(--borde-fuerte);
+  }
+}
+
+/* Es un <a>, así que se salteaba el min-height: 44px que index.css le da a todo
+   <button>: medía 34px y era lo único navegable de la app por debajo del piso.
+   Va por puntero y no por ancho porque una laptop táctil también necesita el dedo. */
+@media (pointer: coarse) {
+  .admin-tab {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
 }
 
 .admin-tab.active {
-  background: #111827;
-  color: #fff;
-}
-
-.btn-sm {
-  padding: 6px 12px;
-  margin-top: 0;
-  font-size: 14px;
-}
-
-.btn-danger {
-  background: #c0392b;
-}
-
-.btn-danger:hover {
-  background: #a93226;
+  background: var(--gris-900);
+  color: var(--blanco);
 }
 
 .estadio-card-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 .sector-list {
   margin-top: 0.8rem;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--borde);
   padding-top: 0.8rem;
 }
 
@@ -75,22 +83,25 @@
   flex-wrap: wrap;
 }
 
-.sector-row .sector-name {
+.sector-name {
   min-width: 140px;
+  font-size: var(--t-chico);
+  color: var(--gris-700);
 }
 
 .sector-row input {
   width: 90px;
+  font-variant-numeric: tabular-nums;
 }
 
 .inline-success {
-  color: #16a34a;
-  font-size: 0.85rem;
+  color: var(--ok-texto);
+  font-size: var(--t-menor);
 }
 
 .inline-error {
-  color: #991b1b;
-  font-size: 0.85rem;
+  color: var(--alerta-texto);
+  font-size: var(--t-menor);
 }
 
 .partido-card-row {
@@ -103,67 +114,73 @@
 
 .partido-meta {
   margin: 0.2rem 0 0;
-  font-size: 0.9rem;
+  font-size: var(--t-chico);
 }
 
 .partido-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.4rem;
 }
 
 .delete-error {
   margin-top: 0.4rem;
-  font-size: 0.85rem;
+  font-size: var(--t-menor);
 }
 
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.4);
+/* El <dialog> y sus botones se estilan en index.css (compartido con ConfirmDialog). */
+.dialog .field {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 100;
+  flex-direction: column;
+  gap: 4px;
 }
 
-.modal-card {
-  background: #fff;
-  border-radius: 8px;
-  padding: 1.5rem;
-  width: 100%;
-  max-width: 460px;
-  max-height: 90vh;
-  overflow-y: auto;
+.dialog label {
+  font-size: var(--t-chico);
+  font-weight: 600;
+  color: var(--gris-700);
 }
 
-.modal-card h3 {
-  margin-top: 0;
-  margin-bottom: 0.75rem;
+.precios {
+  border: none;
+  padding: 0;
+  min-width: 0;
 }
 
-.modal-card label {
-  display: block;
-  font-size: 0.9rem;
-  color: #374151;
-}
-
-.modal-actions {
-  display: flex;
-  gap: 0.5rem;
-  justify-content: flex-end;
+.precios legend {
+  font-size: var(--t-chico);
+  font-weight: 700;
+  color: var(--gris-700);
+  padding: 0;
+  margin-bottom: 0.4rem;
 }
 
 .precio-row {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 0.4rem;
 }
 
-.precio-row .sector-name {
-  min-width: 140px;
+.precio-row input {
+  width: 110px;
+  font-variant-numeric: tabular-nums;
 }
 
-.precio-row input {
-  width: 100px;
+@media (max-width: 640px) {
+  /* A 375px el nombre (140px) + el input (90px) + Guardar no entran en una
+     línea y el botón caía solo; mejor que el nombre ocupe su propia fila. */
+  .sector-name {
+    min-width: 100%;
+  }
+
+  .sector-row input {
+    flex: 1;
+    width: auto;
+  }
+
+  .section-header {
+    align-items: flex-start;
+  }
 }

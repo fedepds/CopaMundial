@@ -8,6 +8,7 @@ from controllers.entradas import (
     rechazar_transferencia,
     cancelar_transferencia,
     comprar_entrada,
+    cancelar_compra,
     get_transferencias_by_cliente,
     get_transferencias_pendientes,
     validar_entrada,
@@ -113,3 +114,12 @@ def validar():
 @require_role(ROLE_CLIENT)
 def get_compras():
     return jsonify(get_compras_by_cliente(get_jwt_identity()))
+
+
+@entradas_bp.route("/compras/<int:id_compra>/cancelar", methods=["POST"])
+@require_role(ROLE_CLIENT)
+def cancelar_compra_route(id_compra):
+    data, error = cancelar_compra(id_compra, get_jwt_identity())
+    if error:
+        return jsonify({"error": error}), 400
+    return jsonify(data)

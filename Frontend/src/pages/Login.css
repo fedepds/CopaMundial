@@ -1,33 +1,42 @@
+/* dvh y no vh: en Safari mobile la barra de URL entra en 100vh y la pantalla
+   arranca corrida. Y hay que restarle el padding de #root, que ya envuelve a
+   esta página: 100vh adentro de un contenedor con 16px arriba y abajo pedía
+   32px más de los que hay, así que el login scrolleaba sin tener qué mostrar. */
 .login-page {
-  min-height: 100vh;
+  min-height: calc(100dvh - var(--pad-root) * 2 - env(safe-area-inset-bottom));
   display: flex;
   justify-content: center;
   align-items: center;
 }
 
 .login-card {
-  width: 400px;
-  background: white;
+  width: 100%;
+  max-width: 400px;
+  background: var(--blanco);
   padding: 40px;
-  border-radius: 14px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  border-radius: var(--r-tarjeta);
+  box-shadow: var(--sombra);
   text-align: center;
 }
 
 .login-card h1 {
   margin-bottom: 12px;
+  font-size: var(--t-display);
 }
 
 .subtitle {
-  color: #6b7280;
+  color: var(--texto-suave);
   margin-bottom: 24px;
-}
-
-.login-button {
-  width: 100%;
 }
 
 .login-logo {
   width: 120px;
+  height: auto;
   margin-bottom: 20px;
+}
+
+@media (max-width: 640px) {
+  .login-card {
+    padding: 28px 20px;
+  }
 }

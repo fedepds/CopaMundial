@@ -1,155 +1,203 @@
+import { useCallback, useEffect, useState } from 'react'
 import { getUser } from '../api/auth'
-import { useEffect, useState } from 'react'
 import {
-    fetchTransferencias,
-    fetchTransferenciasPendientes,
-    aceptarTransferencia,
-    rechazarTransferencia,
-    cancelarTransferencia,
+  fetchTransferencias,
+  fetchTransferenciasPendientes,
+  aceptarTransferencia,
+  rechazarTransferencia,
+  cancelarTransferencia,
 } from '../api/entradas'
-import Navbar from '../components/Navbar'
-
-function getEstadoClass(estado) {
-    if (estado === 'Pendiente') return 'estado-pendiente'
-    if (estado === 'Aceptada') return 'estado-confirmada'
-    if (estado === 'Rechazada') return 'estado-rechazada'
-    if (estado === 'Cancelada') return 'estado-cancelada'
-    return ''
-}
+import ConfirmDialog from '../components/ConfirmDialog'
+import ErrorBanner from '../components/ErrorBanner'
+import { formatearFecha } from '../format'
+import Cargando from '../components/Cargando'
+import { claseEstado } from '../estados'
 
 export default function MisTransferencias() {
-    const user = getUser()
-    const [transferencias, setTransferencias] = useState([])
-    const [pendientes, setPendientes] = useState([])
-    const [loading, setLoading] = useState(true)
-    const [error, setError] = useState('')
+  const user = getUser()
+  const [transferencias, setTransferencias] = useState([])
+  const [pendientes, setPendientes] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  // { id, tipo }: con sólo el id, "Procesando…" aparecía en Aceptar y en
+  // Rechazar a la vez, sin decir cuál de las dos estaba corriendo.
+  const [enVuelo, setEnVuelo] = useState(null)
+  const [confirmando, setConfirmando] = useState(null)
+  const [mensaje, setMensaje] = useState('')
 
-    async function cargarDatos() {
-        const [transferenciasData, pendientesData] = await Promise.all([
-        fetchTransferencias(),
-        fetchTransferenciasPendientes(),
-        ])
+  const cargarDatos = useCallback(() => (
+    Promise.all([
+      fetchTransferencias(),
+      fetchTransferenciasPendientes(),
+    ]).then(([transferenciasData, pendientesData]) => {
+      setTransferencias(transferenciasData)
+      setPendientes(pendientesData)
+    })
+  ), [])
 
-        setTransferencias(transferenciasData)
-        setPendientes(pendientesData)
+  const traer = useCallback(() => (
+    cargarDatos()
+      .then(() => setError(''))
+      .catch(err => setError(err.message))
+      .finally(() => setLoading(false))
+  ), [cargarDatos])
+
+  useEffect(() => { traer() }, [traer])
+
+  // El estado "cargando" se toca sólo acá: dentro del effect, un setState
+  // sincrónico dispara renders en cascada (react-hooks/set-state-in-effect).
+  function reintentar() {
+    setLoading(true)
+    setError('')
+    traer()
+  }
+
+  // Una sola ruta para las tres acciones: bloquea la fila en vuelo y recarga.
+  async function ejecutar(pedido) {
+    setError('')
+    setMensaje('')
+    setEnVuelo({ id: pedido.id, tipo: pedido.tipo })
+    try {
+      await pedido.accion(pedido.id)
+      await cargarDatos()
+      // Antes las listas se re-rendeaban en silencio: aceptabas una entrada del
+      // mundial y la página no decía nada.
+      setMensaje(pedido.exito)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setEnVuelo(null)
     }
+  }
 
-    useEffect(() => {
-    async function cargarInicial() {
-        try {
-        await cargarDatos()
-        } catch (err) {
-        setError(err.message)
-        } finally {
-        setLoading(false)
-        }
-    }
+  // Una transferencia recibida y todavía pendiente aparece arriba, con acciones.
+  const idsPendientes = new Set(pendientes.map(t => t.id))
+  const historial = transferencias.filter(t => !idsPendientes.has(t.id))
 
-    cargarInicial()
-    }, [])
+  function resolverConfirmacion(ok) {
+    const pedido = confirmando
+    setConfirmando(null)
+    if (ok && pedido) ejecutar(pedido)
+  }
 
-    async function handleAceptar(id) {
-        setError('')
-        try {
-        await aceptarTransferencia(id)
-        await cargarDatos()
-        } catch (err) {
-        setError(err.message)
-        }
-    }
+  return (
+    <>
+      <h1>Mis transferencias</h1>
 
-    async function handleRechazar(id) {
-        setError('')
-        try {
-        await rechazarTransferencia(id)
-        await cargarDatos()
-        } catch (err) {
-        setError(err.message)
-        }
-    }
+      {loading && <Cargando />}
+      <ErrorBanner mensaje={error} onReintentar={reintentar} reintentando={loading} />
+      {mensaje && <p className="success" aria-live="polite">{mensaje}</p>}
 
-    async function handleCancelar(id) {
-        setError('')
-        try {
-            await cancelarTransferencia(id)
-            await cargarDatos()
-        } catch (err) {
-            setError(err.message)
-        }
-    }
+      <h2>Esperando tu respuesta</h2>
 
-    return (
-        <>
-            <Navbar />
-            <div className="page">
-            <h1>Mis transferencias</h1>
+      {!loading && pendientes.length === 0 && (
+        <p>Nadie te mandó una entrada por ahora.</p>
+      )}
 
-            {loading && <p>Cargando...</p>}
-            {error && <p className="error">{error}</p>}
+      {pendientes.map(t => (
+        <div className="card estado-pendiente" key={t.id}>
+          <strong>{t.equipo_local} vs {t.equipo_visitante}</strong>
+          <p>Estadio: {t.estadio}</p>
+          <p>Sector: {t.sector}</p>
+          <p>Partido: {formatearFecha(t.fecha_hora)}</p>
+          <p>Te la manda {t.mailClienteRealiza}</p>
+          <p>Solicitada el {formatearFecha(t.fecha)}</p>
 
-            <h2>Transferencias recibidas pendientes</h2>
+          <div className="card-actions">
+            <button
+              className="btn-chico"
+              disabled={enVuelo?.id === t.id}
+              onClick={() => setConfirmando({
+                id: t.id,
+                accion: aceptarTransferencia,
+                tipo: 'aceptar',
+                exito: `Listo, la entrada de ${t.equipo_local} vs ${t.equipo_visitante} ya es tuya. La vas a encontrar en Mis entradas.`,
+                titulo: 'Aceptar transferencia',
+                mensaje: `La entrada de ${t.equipo_local} vs ${t.equipo_visitante} va a pasar a tu nombre.`,
+                confirmar: 'Aceptar entrada',
+              })}
+            >
+              {enVuelo?.id === t.id && enVuelo.tipo === 'aceptar' ? 'Procesando…' : 'Aceptar'}
+            </button>
 
-            {!loading && pendientes.length === 0 && (
-                <p>No tenés transferencias pendientes.</p>
-            )}
+            <button
+              className="btn-chico btn-peligro"
+              disabled={enVuelo?.id === t.id}
+              onClick={() => setConfirmando({
+                id: t.id,
+                accion: rechazarTransferencia,
+                tipo: 'rechazar',
+                exito: 'Rechazaste la transferencia. La entrada vuelve a quien te la mandó.',
+                titulo: 'Rechazar transferencia',
+                mensaje: 'La entrada vuelve a quedar a nombre de quien te la envió. No se puede deshacer.',
+                confirmar: 'Rechazar entrada',
+                peligro: true,
+              })}
+            >
+              {enVuelo?.id === t.id && enVuelo.tipo === 'rechazar' ? 'Procesando…' : 'Rechazar'}
+            </button>
+          </div>
+        </div>
+      ))}
 
-            {pendientes.map(t => (
-                <div className="card estado-pendiente" key={t.id}>
-                <strong>{t.equipo_local} vs {t.equipo_visitante}</strong>
-                <p>Estadio: {t.estadio}</p>
-                <p>Sector: {t.sector}</p>
-                <p>Partido: {new Date(t.fecha_hora).toLocaleString('es-UY')}</p>
-                <p>De: {t.mailClienteRealiza}</p>
-                <p>Solicitada: {new Date(t.fecha).toLocaleString('es-UY')}</p>
+      <h2>Historial</h2>
 
-                <div className="card-actions">
-                    <button className="accept-btn" onClick={() => handleAceptar(t.id)}>
-                    Aceptar
-                    </button>
+      {/* Las recibidas pendientes ya están arriba con sus botones: repetirlas acá
+          como fila sin acciones hacía parecer que eran dos transferencias. */}
+      {!loading && historial.length === 0 && (
+        <p>Todavía no hay nada en el historial.</p>
+      )}
 
-                    <button className="reject-btn" onClick={() => handleRechazar(t.id)}>
-                    Rechazar
-                    </button>
-                </div>
-                </div>
-            ))}
+      {historial.map(t => {
+        const enviada = t.mailClienteRealiza === user?.mail
+        return (
+        <div className={`card ${claseEstado(t.estado)}`} key={t.id}>
+          {/* El backend no manda el partido en este endpoint, así que el número
+              de entrada es la referencia: es el mismo que figura en el recibo. */}
+          <strong>Entrada #{t.idEntrada}</strong>
 
-            <h2>Historial de transferencias</h2>
+          {/* Dirección, no resultado: "Recibiste" contradecía al estado cuando la
+              transferencia terminó rechazada o cancelada. */}
+          <p>
+            {enviada
+              ? `Se la enviaste a ${t.mailClienteRecibe}`
+              : `Te la envió ${t.mailClienteRealiza}`}
+          </p>
 
-            {!loading && transferencias.length === 0 && (
-                <p>No tenés transferencias registradas.</p>
-            )}
+          <p className="estado">
+            Estado:{' '}
+            <span className={claseEstado(t.estado)}>{t.estado}</span>
+          </p>
 
-            {transferencias.map(t => (
-                <div className={`card ${getEstadoClass(t.estado)}`} key={t.id}>
-                    <strong>Entrada #{t.idEntrada}</strong>
+          {t.fecha && <p>Fecha: {formatearFecha(t.fecha)}</p>}
 
-                    <p>De: {t.mailClienteRealiza}</p>
-                    <p>Para: {t.mailClienteRecibe}</p>
-
-                    <p>
-                        Estado:{' '}
-                        <span className={getEstadoClass(t.estado)}>
-                            {t.estado}
-                        </span>
-                    </p>
-
-                    {t.fecha && (
-                        <p>Fecha: {new Date(t.fecha).toLocaleString('es-UY')}</p>
-                    )}
-
-                    {t.estado === 'Pendiente' && 
-                    t.mailClienteRealiza == user?.mail && (
-                    <button
-                        className="cancel-btn"
-                        onClick={() => handleCancelar(t.id)}
-                    >
-                        Cancelar transferencia
-                    </button>
-                    )}                
-                </div>
-            ))}
+          {t.estado === 'Pendiente' && enviada && (
+            <div className="card-actions">
+              <button
+                className="btn-chico btn-secundario"
+                disabled={enVuelo?.id === t.id}
+                onClick={() => setConfirmando({
+                  id: t.id,
+                  accion: cancelarTransferencia,
+                  tipo: 'cancelar',
+                  exito: 'Cancelaste la solicitud. La entrada sigue siendo tuya.',
+                  titulo: 'Cancelar transferencia',
+                  mensaje: 'La solicitud se anula y la entrada sigue siendo tuya.',
+                  confirmar: 'Cancelar solicitud',
+                  peligro: true,
+                })}
+              >
+                {enVuelo?.id === t.id ? 'Procesando…' : 'Cancelar transferencia'}
+              </button>
             </div>
-        </>
-    )
+          )}
+        </div>
+        )
+      })}
+
+      {confirmando && (
+        <ConfirmDialog {...confirmando} onResolve={resolverConfirmacion} />
+      )}
+    </>
+  )
 }

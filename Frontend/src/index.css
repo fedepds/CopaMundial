@@ -1,3 +1,98 @@
+/* ============================================================
+   Tokens
+   Antes había 174 colores literales repartidos en 9 hojas, once
+   tamaños de letra, siete radios y catorce clases de botón. Esto
+   es la misma escala que la app ya usaba, con nombre y en un solo
+   lugar. Los primitivos (--gris-*) no se usan directo en las
+   páginas: se usan los roles de abajo.
+   ============================================================ */
+:root {
+  /* Primitivos */
+  --gris-900: #111827;
+  --gris-700: #374151;
+  --gris-600: #4b5563;
+  --gris-500: #656d7a;
+  --gris-400: #9ca3af;
+  --gris-300: #d1d5db;
+  --gris-200: #e5e7eb;
+  --gris-100: #f3f4f6;
+  --gris-50: #f9fafb;
+  --blanco: #fff;
+
+  /* Roles de superficie y texto */
+  --texto: var(--gris-900);
+  /* #656d7a y no #6b7280: el gris viejo daba 4.39:1 sobre el fondo de
+     página y no llegaba a AA, que para este proyecto es obligatorio. */
+  --texto-suave: var(--gris-500);
+  /* El nombre es el contrato: 6.99:1 sobre --gris-900, pero 2.31:1 sobre el fondo
+     de página y 2.54:1 sobre una tarjeta blanca. Se llamaba --texto-tenue y esta
+     regla vivía sólo acá, tres archivos más arriba de donde se usaba: tres de sus
+     diez usos habían terminado sobre fondo claro y ninguno llegaba a AA. Sobre
+     claro va --texto-suave. */
+  --texto-sobre-oscuro: var(--gris-400);
+  --fondo: var(--gris-100);
+  --superficie: var(--blanco);
+  --borde: var(--gris-200);
+  --borde-fuerte: var(--gris-300);
+
+  /* Estados. Antes convivían dos juegos completos: uno tipo Bootstrap
+     (#d4edda/#155724, #f8d7da/#721c24, #fef3cd/#856404) y uno tipo
+     Tailwind (#fee2e2/#991b1b, #fef3c7/#92400e). Queda uno solo.
+     Todos los pares texto/fondo verificados a 4.5:1 o más. */
+  --ok: #10b981;
+  --ok-fondo: #f0fdf4;
+  --ok-borde: #bbf7d0;
+  --ok-texto: #065f46;
+
+  --alerta: #b91c1c;
+  --alerta-fuerte: #7f1d1d;
+  --alerta-fondo: #fee2e2;
+  --alerta-texto: #991b1b;
+
+  --aviso-fondo: #fef3c7;
+  --aviso-borde: #fcd34d;
+  --aviso-texto: #92400e;
+
+  --info: #3b82f6;
+  --info-fondo: #eff6ff;
+  --info-texto: #1d4ed8;
+
+  /* Tipografía. Arial era el stack de reserva del browser, no una
+     elección: la app se veía distinta en cada sistema por descarte.
+     system-ui es la versión deliberada de lo mismo. Cambiar esta
+     línea cambia la tipografía de toda la app. */
+  --tipo: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+  --t-micro: 12px;
+  --t-menor: 13px;
+  --t-chico: 14px;
+  --t-base: 15px;
+  --t-titulo: 18px;
+  --t-subtitulo: 20px;
+  --t-display: 22px;
+  --t-pagina: 28px;
+
+  /* Radios */
+  --r-chico: 6px;
+  --r-control: 8px;
+  --r-panel: 12px;
+  --r-tarjeta: 14px;
+  --r-pill: 999px;
+
+  /* Una sola sombra en toda la app. */
+  --sombra: 0 2px 8px rgba(0, 0, 0, 0.06);
+
+  --foco: #2563eb;
+
+  /* El respiro vertical de #root, como token porque las pantallas que se miden
+     contra el viewport (login, completar perfil) tienen que restarlo para no
+     pedir más alto del que hay. */
+  --pad-root: 32px;
+}
+
+/* ============================================================
+   Base
+   ============================================================ */
 * {
   box-sizing: border-box;
   margin: 0;
@@ -5,27 +100,39 @@
 }
 
 body {
-  font-family: Arial, sans-serif;
-  background: #f3f4f6;
-  color: #111827;
+  font-family: var(--tipo);
+  background: var(--fondo);
+  color: var(--texto);
 }
 
 #root {
   max-width: 1100px;
   margin: 0 auto;
-  padding: 32px 20px;
+  padding: var(--pad-root) 20px;
+  padding-bottom: calc(var(--pad-root) + env(safe-area-inset-bottom));
+  /* En horizontal el notch se come el costado; sin esto el contenido queda debajo. */
+  padding-left: max(20px, env(safe-area-inset-left));
+  padding-right: max(20px, env(safe-area-inset-right));
 }
 
 h1 {
-  font-size: 28px;
+  font-size: var(--t-pagina);
   margin-bottom: 8px;
 }
 
 h2 {
+  font-size: var(--t-titulo);
   margin-top: 32px;
   margin-bottom: 12px;
   padding-bottom: 8px;
-  border-bottom: 2px solid #e5e7eb;
+  border-bottom: 2px solid var(--borde);
+}
+
+h1,
+h2,
+h3 {
+  scroll-margin-top: 16px;
+  text-wrap: balance;
 }
 
 p {
@@ -41,25 +148,77 @@ form {
 input,
 select {
   padding: 10px;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  font-size: 15px;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: var(--r-control);
+  font-size: var(--t-base);
   width: 100%;
+  /* Explícito: el select nativo se rendea ilegible en Windows dark mode sin esto. */
+  background: var(--superficie);
+  color: var(--texto);
 }
 
+/* iOS Safari hace zoom al enfocar un control de menos de 16px, y al volver
+   deja la página corrida. Sólo en punteros gruesos: en desktop 15px está bien. */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+a {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Un solo indicador de foco para toda la app. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+  border-radius: var(--r-chico);
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  padding: 10px 14px;
+  background: var(--gris-900);
+  color: var(--blanco);
+  border-radius: var(--r-control);
+  z-index: 200;
+}
+
+.skip-link:focus-visible {
+  left: 20px;
+}
+
+/* ============================================================
+   Botones: tres roles, tres modificadores de tamaño
+   Antes eran catorce clases repartidas en cinco archivos, ninguna
+   usada más de cuatro veces, y ConfirmDialog (compartido) dependía
+   de .secondary, que vivía en PartidoPage.css.
+   ============================================================ */
+
+/* Rol primario: el botón pelado. */
 button {
   padding: 10px 14px;
-  background: #111827;
-  color: #fff;
+  min-height: 44px;
+  background: var(--gris-900);
+  color: var(--blanco);
   border: none;
-  border-radius: 8px;
-  font-size: 15px;
+  border-radius: var(--r-control);
+  font-size: var(--t-base);
+  font-family: inherit;
   cursor: pointer;
-  margin-top: 8px;
+  /* Sin margin-top: se anulaba con `margin-top: 0` en 9 lugares distintos. */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
-button:hover {
-  background: #374151;
+button:hover:not(:disabled) {
+  background: var(--gris-700);
 }
 
 button:disabled {
@@ -67,125 +226,198 @@ button:disabled {
   cursor: not-allowed;
 }
 
-.card {
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  border-radius: 14px;
-  padding: 16px;
-  margin: 12px 0;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+.btn-secundario {
+  background: transparent;
+  color: var(--gris-700);
+  border: 1px solid var(--borde-fuerte);
 }
 
-.card:hover {
-  transform: translateY(-2px);
-  transition: 0.15s ease;
+.btn-secundario:hover:not(:disabled) {
+  background: var(--gris-100);
+  color: var(--texto);
+}
+
+/* Blanco sobre #b91c1c da 6.47:1. El rojo anterior de accionar
+   (#ef4444) daba 3.76:1 y no pasaba AA. */
+.btn-peligro {
+  background: var(--alerta);
+  color: var(--blanco);
+  border: none;
+}
+
+.btn-peligro:hover:not(:disabled) {
+  background: var(--alerta-fuerte);
+}
+
+.btn-chico {
+  padding: 8px 12px;
+  font-size: var(--t-chico);
+}
+
+.btn-grande {
+  padding: 11px 22px;
+  font-weight: 500;
+}
+
+/* El SVG que dibuja <Icono>. El tamaño real lo pone quien lo usa; acá va el
+   piso: hereda el color del texto que acompaña y no se encoge dentro de un flex. */
+.icono {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+/* Botones de sólo ícono. El `min-height: 44px` de arriba es un piso de alto y
+   le gana a cualquier `height` que declare un componente, así que los tres
+   cuadrados de la app (32px el ± de la compra, 32px y 28px las dos × de teléfono)
+   salían 32x44 y 28x44: rectángulos altos con un glifo centrado.
+   Acá el alto y el ancho salen de la misma medida, y el salto al piso táctil
+   ocurre una vez en vez de repetirse en tres @media de tres hojas distintas. */
+.btn-icono {
+  --icono: 32px;
+  width: var(--icono);
+  height: var(--icono);
+  min-height: var(--icono);
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+@media (pointer: coarse) {
+  .btn-icono {
+    --icono: 44px;
+  }
+}
+
+/* ============================================================
+   Superficies compartidas
+   ============================================================ */
+.card {
+  display: block;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--r-tarjeta);
+  padding: 16px;
+  margin: 12px 0;
+  box-shadow: var(--sombra);
+}
+
+/* El hover-lift queda sólo donde la tarjeta es un link y de verdad
+   lleva a algún lado; en las otras señalaba una interacción que no existe. */
+a.card {
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.15s ease;
+}
+
+@media (hover: hover) {
+  a.card:hover {
+    transform: translateY(-2px);
+  }
 }
 
 .error {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--alerta-fondo);
+  color: var(--alerta-texto);
   padding: 12px;
-  border-radius: 8px;
+  border-radius: var(--r-control);
   margin: 12px 0;
 }
 
-.logout {
-  background: #6b7280;
-  margin-top: 24px;
+/* ErrorBanner: el mensaje y su salida comparten la caja. */
+.error p {
+  margin: 0;
 }
 
+.reintentar-btn {
+  background: var(--alerta-texto);
+  color: var(--blanco);
+  margin-top: 10px;
+  padding: 8px 16px;
+}
+
+.reintentar-btn:hover:not(:disabled) {
+  background: var(--alerta-fuerte);
+}
+
+.success {
+  background: var(--ok-fondo);
+  color: var(--ok-texto);
+  padding: 12px;
+  border-radius: var(--r-control);
+  margin: 12px 0;
+}
+
+/* La clase estaba en Cargando.jsx sin ninguna regla: "Cargando…" se rendeaba con
+   el color y el peso del contenido real, así que a primera vista no se distinguía
+   un texto en espera de un dato ya cargado. Es transitorio y se lee como tal. */
+.cargando {
+  color: var(--texto-suave);
+}
+
+/* Estado de una tarjeta: el fondo tintado y la píldora ya dicen cuál es.
+   La pestaña de color de 4px al costado no agregaba información. */
 .card.estado-pendiente {
-  border-left: 4px solid #f59e0b;
-  background: #fffbf0;
+  background: var(--aviso-fondo);
 }
 
 .card.estado-confirmada {
-  border-left: 4px solid #10b981;
-  background: #f0fdf4;
+  background: var(--ok-fondo);
 }
 
 .card.estado-rechazada {
-  border-left: 4px solid #ef4444;
-  background: #fef2f2;
+  background: var(--alerta-fondo);
+}
+
+.card.estado-cancelada {
+  background: var(--gris-50);
 }
 
 .card .estado span {
   padding: 4px 8px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: bold;
+  border-radius: var(--r-control);
+  font-size: var(--t-menor);
+  font-weight: 700;
 }
 
 .card .estado-pendiente {
-  background: #fef3cd;
-  color: #856404;
+  background: var(--aviso-fondo);
+  color: var(--aviso-texto);
 }
 
 .card .estado-confirmada {
-  background: #d4edda;
-  color: #155724;
+  background: var(--ok-fondo);
+  color: var(--ok-texto);
 }
 
 .card .estado-rechazada {
-  background: #f8d7da;
-  color: #721c24;
+  background: var(--alerta-fondo);
+  color: var(--alerta-texto);
+}
+
+.card .estado-cancelada {
+  background: var(--borde);
+  color: var(--gris-600);
 }
 
 .chip {
   display: inline-block;
   margin-left: 8px;
   padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: bold;
+  border-radius: var(--r-pill);
+  font-size: var(--t-micro);
+  font-weight: 700;
   vertical-align: middle;
-}
-
-.chip-agotado {
-  background: #f8d7da;
-  color: #721c24;
-}
-
-/* Partido agotado: se ve deshabilitado pero sigue siendo clickeable. */
-.card-agotado {
-  opacity: 0.55;
-  background: #f9fafb;
-  filter: grayscale(0.4);
-}
-
-.card-agotado:hover {
-  opacity: 0.75;
-}
-
-.success {
-  background: #d4edda;
-  color: #155724;
-  padding: 12px;
-  border-radius: 8px;
-  margin: 12px 0;
 }
 
 .card-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 12px;
-}
-
-.card-actions button {
-  padding: 8px 12px;
-  font-size: 14px;
-  margin-top: 0;
-}
-
-.transfer-btn {
-  background: #3b82f6;
-  padding: 8px 12px;
-  font-size: 14px;
-  margin-top: 12px;
-}
-
-.transfer-btn:hover {
-  background: #2563eb;
 }
 
 .transfer-form {
@@ -195,51 +427,142 @@ button:disabled {
   gap: 8px;
 }
 
-.accept-btn {
-  background: #10b981;
+/* Tablas: el wrapper es el que scrollea, así el body nunca se va de ancho.
+   Con 5 columnas en un teléfono, "Comisión" y "Total" quedaban recortadas contra
+   el borde sin ninguna señal de que existieran. Las sombras de los costados son
+   esa señal: las dos primeras capas son tapas del color de la superficie y van
+   con `local`, así que scrollean pegadas al contenido y descubren la sombra sólo
+   del lado que todavía tiene tabla. Sin overflow no se ve ninguna. */
+.tabla-scroll {
+  overflow-x: auto;
+  margin-bottom: 24px;
+  border-radius: var(--r-panel);
+
+  background:
+    linear-gradient(to right, var(--superficie) 60%, transparent) left center,
+    linear-gradient(to left, var(--superficie) 60%, transparent) right center,
+    radial-gradient(farthest-side at 0 50%, rgba(17, 24, 39, 0.3), transparent) left center,
+    radial-gradient(farthest-side at 100% 50%, rgba(17, 24, 39, 0.3), transparent) right center;
+  background-repeat: no-repeat;
+  background-size: 32px 100%, 32px 100%, 20px 100%, 20px 100%;
+  background-attachment: local, local, scroll, scroll;
+  background-color: var(--superficie);
 }
 
-.accept-btn:hover {
-  background: #059669;
-}
-
-.reject-btn {
-  background: #ef4444;
-}
-
-.reject-btn:hover {
-  background: #dc2626;
-}
-
-.cancel-btn {
-  background: #6b7280;
-}
-
-.cancel-btn:hover {
-  background: #4b5563;
-}
-
+/* Transparente a propósito: el fondo lo pone .tabla-scroll, porque si la tabla
+   trae el suyo tapa las sombras de los bordes. */
 table {
   width: 100%;
   border-collapse: collapse;
-  background: white;
-  margin-bottom: 24px;
-  border-radius: 10px;
+  border-radius: var(--r-panel);
   overflow: hidden;
 }
 
 th,
 td {
   padding: 12px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--borde);
   text-align: left;
+  white-space: nowrap;
 }
 
 th {
-  background: #111827;
-  color: white;
+  background: var(--gris-900);
+  color: var(--blanco);
 }
 
-tr:hover {
-  background: #f9fafb;
+/* Columnas numéricas alineadas entre filas. */
+td:not(:first-child) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* <dialog> compartido por ConfirmDialog y el form de AdminPage. */
+.dialog {
+  border: none;
+  border-radius: var(--r-panel);
+  padding: 1.5rem;
+  width: calc(100% - 2rem);
+  max-width: 460px;
+  max-height: 90vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  background: var(--superficie);
+  color: var(--texto);
+}
+
+.dialog::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.dialog h2 {
+  margin-top: 0;
+  font-size: var(--t-subtitulo);
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+@media (max-width: 640px) {
+  /* Sólo el token: el shorthand `padding: 16px 12px` que había acá pisaba las
+     tres reglas de safe-area de #root y las tiraba justo en mobile, que es el
+     único lado donde existe el notch. */
+  :root {
+    --pad-root: 16px;
+  }
+
+  #root {
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+  }
+
+  h1 {
+    font-size: var(--t-display);
+  }
+}
+
+/* ponytail: los SVG de flag-icons van tal cual; Serbia pesa 177 KB para
+   mostrarse a 24 px. Se cargan sólo cuando ese equipo aparece y quedan en
+   caché. Si alguna vez molesta, rasterizar a WebP de 48 px. */
+.bandera {
+  width: 32px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 3px;
+  /* Las banderas con mucho blanco (Japón) necesitan un borde contra el fondo. */
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+  object-fit: cover;
+}
+
+/* Movimiento apagado, feedback intacto.
+   Antes esto bajaba TODAS las transiciones a 0.01ms. La app tiene cuatro y sólo
+   una es movimiento: el lift de la tarjeta-link. Las otras tres (el color del
+   link de nav, el borde del campo enfocado, el borde y la sombra del sector
+   elegido) son justamente lo que avisa que algo cambió de estado, y apagarlas no
+   ayudaba a nadie: lo que dispara malestar vestibular es que algo se desplace,
+   no que un color cambie.
+   El corte de @keyframes queda como red para lo que se agregue después; hoy la
+   app no tiene ninguno, así que no está apagando nada existente. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  a.card {
+    transition: none;
+  }
+
+  a.card:hover {
+    transform: none;
+  }
 }

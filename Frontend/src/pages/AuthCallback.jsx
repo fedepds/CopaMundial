@@ -1,6 +1,8 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { saveSession } from '../api/auth'
+import './Login.css'
+import Cargando from '../components/Cargando'
 
 export default function AuthCallback() {
   const navigate = useNavigate()
@@ -31,7 +33,11 @@ export default function AuthCallback() {
     } else {
       navigate('/login', { replace: true })
     }
-  }, [])
+  }, [navigate])
 
-  return <p>Iniciando sesión...</p>
+  return (
+    <main className="login-page">
+      <Cargando texto="Iniciando sesión…" />
+    </main>
+  )
 }

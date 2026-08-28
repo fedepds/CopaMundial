@@ -1,4 +1,5 @@
 import { getToken } from './auth'
+import { apiFetch } from './http'
 
 const API = "http://localhost:8000";
 
@@ -13,21 +14,21 @@ async function handleResponse(res) {
 }
 
 export async function fetchEstadios() {
-  const res = await fetch(`${API}/admin/estadios`, {
+  const res = await apiFetch(`${API}/admin/estadios`, {
     headers: authHeaders(),
   })
   return handleResponse(res)
 }
 
 export async function fetchSectores(idEstadio) {
-  const res = await fetch(`${API}/admin/estadios/${idEstadio}/sectores`, {
+  const res = await apiFetch(`${API}/admin/estadios/${idEstadio}/sectores`, {
     headers: authHeaders(),
   })
   return handleResponse(res)
 }
 
 export async function updateSectorCapacidad(idEstadio, idSector, capacidadMaxima) {
-  const res = await fetch(`${API}/admin/estadios/${idEstadio}/sectores/${idSector}`, {
+  const res = await apiFetch(`${API}/admin/estadios/${idEstadio}/sectores/${idSector}`, {
     method: 'PUT',
     headers: authHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify({ capacidadMaxima }),
@@ -36,28 +37,28 @@ export async function updateSectorCapacidad(idEstadio, idSector, capacidadMaxima
 }
 
 export async function fetchEquipos() {
-  const res = await fetch(`${API}/admin/equipos`, {
+  const res = await apiFetch(`${API}/admin/equipos`, {
     headers: authHeaders(),
   })
   return handleResponse(res)
 }
 
 export async function fetchPartidosAdmin() {
-  const res = await fetch(`${API}/admin/partidos`, {
+  const res = await apiFetch(`${API}/admin/partidos`, {
     headers: authHeaders(),
   })
   return handleResponse(res)
 }
 
 export async function fetchPartidoDetalle(idPartido) {
-  const res = await fetch(`${API}/admin/partidos/${idPartido}`, {
+  const res = await apiFetch(`${API}/admin/partidos/${idPartido}`, {
     headers: authHeaders(),
   })
   return handleResponse(res)
 }
 
 export async function createPartido(data) {
-  const res = await fetch(`${API}/admin/partidos`, {
+  const res = await apiFetch(`${API}/admin/partidos`, {
     method: 'POST',
     headers: authHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(data),
@@ -66,7 +67,7 @@ export async function createPartido(data) {
 }
 
 export async function updatePartido(idPartido, data) {
-  const res = await fetch(`${API}/admin/partidos/${idPartido}`, {
+  const res = await apiFetch(`${API}/admin/partidos/${idPartido}`, {
     method: 'PUT',
     headers: authHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(data),
@@ -75,7 +76,7 @@ export async function updatePartido(idPartido, data) {
 }
 
 export async function deletePartido(idPartido) {
-  const res = await fetch(`${API}/admin/partidos/${idPartido}`, {
+  const res = await apiFetch(`${API}/admin/partidos/${idPartido}`, {
     method: 'DELETE',
     headers: authHeaders(),
   })
@@ -83,21 +84,21 @@ export async function deletePartido(idPartido) {
 }
 
 export async function fetchMayoresCompradores() {
-  const res = await fetch(`${API}/estadisticas/mayores-compradores`, {
+  const res = await apiFetch(`${API}/estadisticas/mayores-compradores`, {
     headers: authHeaders(),
   })
   return handleResponse(res)
 }
 
 export async function fetchEventosMasVendidos() {
-  const res = await fetch(`${API}/estadisticas/eventos-mas-vendidos`, {
+  const res = await apiFetch(`${API}/estadisticas/eventos-mas-vendidos`, {
     headers: authHeaders(),
   })
   return handleResponse(res)
 }
 
 export async function fetchRecaudacionEventos() {
-  const res = await fetch(`${API}/estadisticas/recaudacion-eventos`, {
+  const res = await apiFetch(`${API}/estadisticas/recaudacion-eventos`, {
     headers: authHeaders(),
   })
   return handleResponse(res)

@@ -1,55 +1,59 @@
+/* Sin min-height: la tarjeta se alinea arriba, así que 100vh no centraba nada y
+   sólo sumaba scroll. El padding lateral tampoco: #root ya lo pone (y con las
+   safe-areas), acá se duplicaba. */
 .completar-page {
-  min-height: 100vh;
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  padding: 48px 20px;
+  padding: 48px 0;
 }
 
 .completar-card {
   width: 100%;
   max-width: 540px;
-  background: white;
+  background: var(--blanco);
   padding: 40px;
-  border-radius: 14px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  border-radius: var(--r-tarjeta);
+  box-shadow: var(--sombra);
 }
 
 .completar-card .login-logo {
   display: block;
   width: 80px;
+  height: auto;
   margin: 0 auto 20px;
 }
 
 .completar-card h1 {
   text-align: center;
-  font-size: 22px;
+  font-size: var(--t-display);
   margin-bottom: 6px;
 }
 
 .completar-subtitle {
   text-align: center;
-  color: #6b7280;
+  color: var(--texto-suave);
   margin-bottom: 4px;
-  font-size: 14px;
+  font-size: var(--t-chico);
 }
 
 .completar-email {
   text-align: center;
-  color: #374151;
-  font-size: 14px;
+  color: var(--gris-700);
+  font-size: var(--t-chico);
   margin-bottom: 24px;
 }
 
+/* Es un <h2> real (jerarquía de headings), no un <p> disfrazado. */
 .completar-section {
-  font-size: 13px;
+  font-size: var(--t-menor);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #6b7280;
+  color: var(--texto-suave);
   margin: 20px 0 10px;
   padding-bottom: 6px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--borde);
 }
 
 .completar-grid {
@@ -62,33 +66,67 @@
   grid-column: 1 / -1;
 }
 
-.completar-card label {
+.completar-card label,
+.completar-card legend {
   display: block;
-  font-size: 13px;
+  font-size: var(--t-menor);
   font-weight: 600;
-  color: #374151;
+  color: var(--gris-700);
   margin-bottom: 4px;
+  padding: 0;
 }
 
+/* Sin font-size propio: `.completar-card input` (0,1,1) le ganaba por
+   especificidad a la regla `input, select, textarea` de index.css que sube a
+   16px en punteros gruesos, así que estos campos quedaban en 14px y iOS Safari
+   hacía zoom en cada uno — en el formulario obligatorio para poder comprar.
+   Heredando del global, el arreglo vuelve a aplicar. */
 .completar-card input,
 .completar-card select {
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  font-size: 14px;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: var(--r-control);
   transition: border-color 0.15s;
 }
 
+/* Sin `outline: none`: el foco lo pinta la regla :focus-visible global de index.css. */
 .completar-card input:focus,
 .completar-card select:focus {
-  outline: none;
-  border-color: #111827;
+  border-color: var(--gris-900);
+}
+
+.completar-card [aria-invalid='true'] {
+  border-color: var(--alerta-texto);
 }
 
 .completar-card .field {
   display: flex;
   flex-direction: column;
+}
+
+fieldset.field {
+  border: none;
+  min-width: 0;
+}
+
+.completar-card .error {
+  background: none;
+  padding: 0;
+  margin: 4px 0 0;
+  font-size: var(--t-menor);
+}
+
+/* Visible solo para lectores de pantalla. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .completar-footer {
@@ -98,24 +136,24 @@
   gap: 10px;
 }
 
-.completar-footer button[type="submit"] {
+.completar-footer button[type='submit'] {
   width: 100%;
   padding: 12px;
-  font-size: 15px;
-  margin-top: 0;
+  font-size: var(--t-base);
 }
 
 .completar-footer .logout {
   margin-top: 0;
   background: transparent;
-  color: #6b7280;
-  border: 1px solid #d1d5db;
-  font-size: 13px;
+  color: var(--texto-suave);
+  border: 1px solid var(--borde-fuerte);
+  font-size: var(--t-menor);
   padding: 8px;
 }
 
-.completar-footer .logout:hover {
-  background: #f9fafb;
+.completar-footer .logout:hover:not(:disabled) {
+  background: var(--gris-50);
+  color: var(--gris-900);
 }
 
 .telefono-row {
@@ -128,41 +166,55 @@
 
 .telefono-row input {
   flex: 1;
+  min-width: 160px;
 }
 
 .telefono-row .error {
   flex-basis: 100%;
 }
 
+/* La caja la define .btn-icono en index.css. */
 .telefono-remove {
-  width: 32px;
-  height: 32px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  background: #fff;
-  color: #374151;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: var(--r-chico);
+  background: var(--blanco);
+  color: var(--gris-700);
   cursor: pointer;
-  line-height: 1;
 }
 
-.telefono-remove:hover {
-  background: #111827;
-  border-color: #111827;
-  color: #fff;
+.telefono-remove:hover:not(:disabled) {
+  background: var(--gris-900);
+  border-color: var(--gris-900);
+  color: var(--blanco);
 }
 
 .telefono-add {
-  border: 1px solid #2563eb;
-  border-radius: 6px;
-  background: #fff;
-  color: #2563eb;
+  border: 1px solid var(--foco);
+  border-radius: var(--r-chico);
+  background: var(--blanco);
+  color: var(--foco);
   cursor: pointer;
   padding: 6px 12px;
-  font-size: 0.9rem;
+  font-size: var(--t-chico);
 }
 
-.telefono-add:hover {
-  background: #111827;
-  border-color: #111827;
-  color: #fff;
+.telefono-add:hover:not(:disabled) {
+  background: var(--gris-900);
+  border-color: var(--gris-900);
+  color: var(--blanco);
+}
+
+@media (max-width: 640px) {
+  .completar-page {
+    padding: 24px 0;
+  }
+
+  .completar-card {
+    padding: 24px 18px;
+  }
+
+  /* Dos columnas en un celular quedaban ilegibles. */
+  .completar-grid {
+    grid-template-columns: 1fr;
+  }
 }

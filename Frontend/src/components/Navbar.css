@@ -5,67 +5,185 @@
   margin-bottom: 24px;
 }
 
+.header-logo-link {
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+/* width/height van en el HTML para reservar el espacio; acá va el tamaño visual. */
 .header-logo {
   height: 80px;
   width: auto;
 }
 
 .navbar {
-    flex: 1;
+  flex: 1;
+  min-width: 0;
 
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
 
-    background: #111827;
-    padding: 16px;
-    margin-bottom: 10px;
+  background: var(--gris-900);
+  padding: 16px;
 
-    border-radius: 14px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  border-radius: var(--r-tarjeta);
+  box-shadow: var(--sombra);
 }
 
 .nav-links {
-    display: flex;
-    gap: 28px;
-    align-items: center;
-}
-
-.navbar a {
-    text-decoration: none;
-    color: white;
-    font-weight: 500;
-    transition: color 0.15s ease;
-    }
-
-.navbar a:hover {
-    color: #60a5fa;
-}
-
-.logout-btn {
-    margin-top: 0;
-    padding: 10px 14px;
-    background: #6b7280;
-    color: white;
-    border-radius: 8px;
-}
-
-.logout-btn:hover {
-    background: #4b5563;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+  align-items: center;
+  min-width: 0;
 }
 
 .nav-link {
-    text-decoration: none;
-    color: white;
-    font-weight: 500;
-    transition: color 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--blanco);
+  font-weight: 500;
+  /* background entra acá porque en teléfono el link es una pastilla que se
+     rellena al estar activa. */
+  transition: color 0.15s ease, background-color 0.15s ease;
 }
 
-.nav-link:hover {
-    color: #60a5fa;
+@media (hover: hover) {
+  .nav-link:hover {
+    color: var(--info);
+  }
 }
 
 .active-link {
-    color: #60a5fa !important;
-    font-weight: 700;
+  color: var(--info);
+  font-weight: 700;
+}
+
+/* "Cerrar sesión" es lo único de la barra que no se puede partir: con 67px de
+   ancho se cortaba en dos líneas y desalineaba toda la fila. */
+.navbar button {
+  white-space: nowrap;
+}
+
+/* .btn-secundario está pensado para fondo claro: su --gris-700 sobre el
+   --gris-900 de la barra daba 1.5:1 y el botón se leía apagado, como si
+   estuviera deshabilitado. Acá se reencuadra para fondo oscuro. */
+.navbar .nav-salir {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--blanco);
+  border-color: var(--gris-600);
+}
+
+.navbar .nav-salir:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--blanco);
+}
+
+@media (max-width: 640px) {
+  /* Los tres hijos de .navbar competían por la misma fila y .nav-links era el
+     único que podía encogerse (min-width: 0, sin flex-grow), así que absorbía
+     toda la presión: 122px de ancho a 375px, 67px a 320px — ahí ya se desbordaba.
+     Los cinco links se apilaban de a uno y el header medía 284px, más que los
+     ~180px que este bloque decía haber arreglado.
+     Ahora la versión y "Salir" se quedan con la fila de arriba y los links toman
+     la línea entera, que es lo que necesitaban desde el principio. */
+  .header {
+    gap: 12px;
+    margin-bottom: 16px;
+    /* El logo se alinea con la fila de arriba en vez de flotar centrado contra
+       todo el bloque. */
+    align-items: flex-start;
+  }
+
+  .header-logo {
+    height: 44px;
+  }
+
+  .navbar {
+    padding: 12px;
+    gap: 10px 12px;
+    flex-wrap: wrap;
+  }
+
+  .nav-links {
+    order: 2;
+    flex: 1 1 100%;
+    /* Cinco pastillas de 44 más cuatro huecos de 8 son 252px: entran holgadas
+       en los 311px útiles de un 375 sin envolver. */
+    gap: 8px;
+  }
+
+  /* El texto se esconde pero no se saca del árbol: el ícono es lo único que se
+     ve, y el link se sigue anunciando "Compras", no "link". */
+  .nav-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* 44px de lado para el dedo, y la pastilla le da un borde al blanco de qué
+     tocar: sin fondo, cinco íconos sueltos sobre negro no se leen como botones. */
+  .nav-link {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--r-control);
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  /* Blanco sobre #3b82f6 da 3.68:1, arriba del 3:1 que AA pide para un gráfico.
+     El azul-sobre-negro de escritorio no serviría acá: el ícono quedaría del
+     mismo color que su propio fondo. */
+  .active-link {
+    background: var(--info);
+    color: var(--blanco);
+  }
+
+  /* El anillo de foco global impone su propio radio; sin esto la pastilla se
+     achica de 8 a 6px justo cuando la estás tabulando. */
+  .nav-link:focus-visible {
+    border-radius: var(--r-control);
+  }
+
+  /* Con la especificidad pelada de `.icono` gana index.css según el orden en
+     que se inyectan las hojas; el descendiente lo vuelve determinista. */
+  .nav-link .icono,
+  .nav-salir .icono {
+    width: 22px;
+    height: 22px;
+  }
+
+  /* Salir queda en la fila de arriba, ícono solo, con la misma caja táctil. */
+  .navbar .nav-salir {
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+  }
+}
+
+@media (max-width: 640px) and (hover: hover) {
+  .nav-link:hover {
+    background: rgba(255, 255, 255, 0.16);
+  }
+}
+
+.nav-version {
+  font-size: var(--t-menor);
+  color: var(--texto-sobre-oscuro);
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: var(--r-control);
+  padding: 2px 8px;
+  white-space: nowrap;
 }

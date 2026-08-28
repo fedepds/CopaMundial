@@ -1,9 +1,10 @@
 import { getToken } from './auth'
+import { apiFetch } from './http'
 
 const API = "http://localhost:8000";
 
 export async function validarEntrada(qr) {
-  const res = await fetch(`${API}/entradas/validar`, {
+  const res = await apiFetch(`${API}/entradas/validar`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

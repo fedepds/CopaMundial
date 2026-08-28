@@ -1,31 +1,14 @@
 .partido-page {
   max-width: 760px;
   margin: 0 auto;
-  padding: 20px 0 40px;
-}
-
-.back-btn {
-  background: transparent;
-  color: #6b7280;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  padding: 8px 14px;
-  font-size: 14px;
-  width: auto;
-  margin-bottom: 20px;
-  cursor: pointer;
-}
-
-.back-btn:hover {
-  background: #f3f4f6;
-  color: #111827;
+  padding: 0 0 40px;
 }
 
 /* Match header */
 .match-header {
-  background: #111827;
-  color: white;
-  border-radius: 14px;
+  background: var(--gris-900);
+  color: var(--blanco);
+  border-radius: var(--r-tarjeta);
   padding: 28px 24px;
   margin-bottom: 28px;
   text-align: center;
@@ -35,16 +18,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-wrap: wrap;
   gap: 16px;
-  font-size: 22px;
+  font-size: var(--t-display);
   font-weight: 700;
   margin-bottom: 12px;
 }
 
 .vs {
-  font-size: 14px;
+  font-size: var(--t-chico);
   font-weight: 400;
-  color: #9ca3af;
+  color: var(--texto-sobre-oscuro);
   text-transform: uppercase;
   letter-spacing: 0.1em;
 }
@@ -54,8 +38,8 @@
   justify-content: center;
   gap: 24px;
   flex-wrap: wrap;
-  font-size: 14px;
-  color: #9ca3af;
+  font-size: var(--t-chico);
+  color: var(--texto-sobre-oscuro);
 }
 
 /* Purchase step */
@@ -64,72 +48,84 @@
 }
 
 .purchase-step h2 {
-  font-size: 18px;
+  font-size: var(--t-titulo);
   margin-bottom: 8px;
   border-bottom: none;
   margin-top: 0;
+  padding-bottom: 0;
 }
 
+/* El fondo tintado y el texto azul ya dicen "informativo": la pestaña de color
+   al costado no agregaba nada. */
 .info-message {
   padding: 10px 14px;
-  background: #eff6ff;
-  border-left: 3px solid #3b82f6;
-  border-radius: 0 8px 8px 0;
-  color: #1d4ed8;
-  font-size: 13px;
+  background: var(--info-fondo);
+  border-radius: var(--r-control);
+  color: var(--info-texto);
+  font-size: var(--t-menor);
   margin-bottom: 20px;
 }
 
 /* Sector cards */
+/* 150px y no 190px: los nombres reales de sector son cortos ("Sideline",
+   "Upper Deck", "Premium Club" es el más largo), así que 190px pedía más ancho
+   del que el contenido usa y forzaba una sola columna en todo teléfono. Con 150
+   entran dos desde 375px y sigue siendo una a 320px, que es donde no entran. */
 .sectors-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  /* auto-fit y no auto-fill: bajar el mínimo a 150 hace entrar más columnas de
+     las que hay sectores (el seed trae 3 por estadio), y auto-fill las dejaba
+     abiertas y vacías al final de la fila. auto-fit las colapsa y reparte el
+     ancho entre las que existen. */
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 12px;
-  margin-bottom: 24px;
+  margin-bottom: 16px;
 }
 
 .sector-card {
   padding: 16px;
-  border: 2px solid #e5e7eb;
-  border-radius: 12px;
-  background: #fff;
+  border: 2px solid var(--borde);
+  border-radius: var(--r-panel);
+  background: var(--blanco);
   position: relative;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-.sector-card:hover:not(.unavailable) {
-  border-color: #6b7280;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+@media (hover: hover) {
+  .sector-card:hover:not(.unavailable) {
+    border-color: var(--texto-suave);
+    box-shadow: var(--sombra);
+  }
 }
 
 .sector-card.selected {
-  border-color: #10b981;
-  background: #f0fdf4;
+  border-color: var(--ok);
+  background: var(--ok-fondo);
   box-shadow: 0 2px 8px rgba(16, 185, 129, 0.15);
 }
 
 .sector-card.unavailable {
   opacity: 0.5;
-  background: #f9fafb;
-  border-color: #e5e7eb;
-  cursor: not-allowed;
+  background: var(--gris-50);
+  border-color: var(--borde);
 }
 
 .sector-card strong {
   display: block;
-  font-size: 15px;
-  color: #111827;
+  font-size: var(--t-base);
+  color: var(--gris-900);
   margin-bottom: 8px;
 }
 
 .sector-card p {
   margin: 3px 0;
-  font-size: 13px;
-  color: #6b7280;
+  font-size: var(--t-menor);
+  color: var(--texto-suave);
+  font-variant-numeric: tabular-nums;
 }
 
 .unavailable-label {
-  color: #ef4444 !important;
+  color: var(--alerta) !important;
   font-weight: 700;
   margin-top: 8px !important;
   text-align: center;
@@ -144,53 +140,78 @@
   margin-top: 12px;
 }
 
+/* La caja la define .btn-icono en index.css; acá sólo lo que es propio del ±. */
 .quantity-selector button {
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
-  line-height: 1;
-  background: #111827;
-  border-radius: 6px;
+  font-size: var(--t-titulo);
+  background: var(--gris-900);
+  border-radius: var(--r-chico);
 }
 
 .quantity-selector button:hover:not(:disabled) {
-  background: #374151;
+  background: var(--gris-700);
 }
 
 .quantity-selector button:disabled {
-  background: #d1d5db;
+  background: var(--borde-fuerte);
 }
 
 .quantity-value {
   min-width: 24px;
   text-align: center;
-  font-size: 18px;
+  font-size: var(--t-titulo);
   font-weight: 700;
-  color: #111827;
+  color: var(--gris-900);
+  font-variant-numeric: tabular-nums;
+}
+
+.seleccion-total {
+  font-size: var(--t-base);
+  font-weight: 600;
+  color: var(--gris-700);
+  margin-bottom: 16px;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Summary */
 .summary-card {
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  border-radius: 14px;
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+  border-radius: var(--r-tarjeta);
   padding: 20px;
   margin-bottom: 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--sombra);
+}
+
+/* Adentro del <dialog> el desglose reusa las filas pero no la caja: una tarjeta
+   dentro de otra superficie blanca es un borde que no separa nada. */
+.dialog .summary-card {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  margin-bottom: 4px;
+}
+
+.dialog-nota {
+  color: var(--texto-suave);
+  font-size: var(--t-chico);
+  margin-bottom: 0;
 }
 
 .summary-row {
   display: flex;
   justify-content: space-between;
+  gap: 12px;
   padding: 10px 0;
-  border-bottom: 1px solid #f3f4f6;
-  font-size: 15px;
-  color: #374151;
+  border-bottom: 1px solid var(--gris-100);
+  font-size: var(--t-base);
+  color: var(--gris-700);
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-row strong {
+  overflow-wrap: anywhere;
+  text-align: right;
 }
 
 .summary-row:last-child {
@@ -198,41 +219,27 @@
 }
 
 .summary-row.total {
-  border-top: 2px solid #e5e7eb;
+  border-top: 2px solid var(--borde);
   padding-top: 14px;
   margin-top: 4px;
-  font-size: 17px;
+  font-size: var(--t-titulo);
   font-weight: 700;
-  color: #111827;
+  color: var(--gris-900);
 }
 
 /* Confirmation */
 .confirmation-success {
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  border-radius: 14px;
+  background: var(--ok-fondo);
+  border: 1px solid var(--ok-borde);
+  border-radius: var(--r-tarjeta);
   padding: 28px 24px;
   text-align: center;
   margin-bottom: 20px;
 }
 
-.confirmation-icon {
-  width: 48px;
-  height: 48px;
-  background: #10b981;
-  color: white;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 22px;
-  font-weight: 700;
-  margin: 0 auto 12px;
-}
-
 .confirmation-success h2 {
-  color: #065f46;
-  font-size: 20px;
+  color: var(--ok-texto);
+  font-size: var(--t-subtitulo);
   margin-bottom: 6px;
   border-bottom: none;
   margin-top: 0;
@@ -240,54 +247,100 @@
 }
 
 .confirmation-success p {
-  color: #374151;
-  font-size: 14px;
+  color: var(--gris-700);
+  font-size: var(--t-chico);
   margin: 0;
+}
+
+/* Las entradas emitidas, con el vocabulario de .match-header: mismo var(--gris-900),
+   mismo gris var(--texto-sobre-oscuro) para el rótulo. Repetido a mano por falta de tokens. */
+.entradas-emitidas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 20px;
+}
+
+.entrada-stub {
+  background: var(--gris-900);
+  color: var(--blanco);
+  border-radius: var(--r-panel);
+  padding: 14px 18px;
+  min-width: 116px;
+  text-align: center;
+}
+
+.entrada-stub-label {
+  display: block;
+  font-size: var(--t-micro);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--texto-sobre-oscuro);
+  margin-bottom: 4px;
+}
+
+.entrada-stub strong {
+  font-size: var(--t-display);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Action buttons */
 .action-buttons {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   justify-content: flex-end;
   margin-top: 8px;
 }
 
-button.primary {
-  padding: 11px 22px;
-  background: #111827;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 15px;
-  font-weight: 500;
-  cursor: pointer;
-  margin-top: 0;
-  transition: background 0.15s;
+.compra-barra .seleccion-total {
+  margin-bottom: 12px;
 }
 
-button.primary:hover:not(:disabled) {
-  background: #374151;
+@media (max-width: 640px) {
+  /* Zona del pulgar: el total y el botón quedan siempre a la vista y al
+     alcance, en vez de al final de una columna de sectores. */
+  .compra-barra {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    background: var(--superficie);
+    border-top: 1px solid var(--borde);
+    margin: 0 -12px;
+    padding: 12px;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+
+  .compra-barra .action-buttons {
+    margin-top: 0;
+  }
+
+  .match-header {
+    padding: 20px 16px;
+  }
+
+  .match-teams {
+    font-size: var(--t-titulo);
+    gap: 8px;
+  }
+
+  .action-buttons {
+    justify-content: stretch;
+  }
+
+  .action-buttons button {
+    flex: 1;
+  }
 }
 
-button.primary:disabled {
-  background: #d1d5db;
-  cursor: not-allowed;
-}
-
-button.secondary {
-  padding: 11px 22px;
-  background: transparent;
-  color: #374151;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  font-size: 15px;
-  font-weight: 500;
-  cursor: pointer;
-  margin-top: 0;
-  transition: background 0.15s;
-}
-
-button.secondary:hover {
-  background: #f3f4f6;
+/* El salto a 44px en táctil lo hace .btn-icono; acá queda sólo el aire extra
+   entre los controles, que es lo propio de este grupo. */
+@media (pointer: coarse) {
+  .quantity-selector {
+    gap: 18px;
+  }
 }

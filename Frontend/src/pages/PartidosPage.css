@@ -1,0 +1,50 @@
+.filtro-equipo {
+  margin-bottom: 20px;
+}
+
+/* Los dos grises de esta hoja eran el de fondo oscuro y acá no hay nada oscuro:
+   la etiqueta daba 2.31:1 sobre el fondo de página y el "vs" 2.54:1 sobre la
+   tarjeta blanca. Los dos pasan a --texto-suave (4.74:1 y 5.22:1). */
+.filtro-equipo label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: var(--t-menor);
+  color: var(--texto-suave);
+}
+
+/* La bandera va al lado del select y no adentro: un <option> no puede tener imagen. */
+.filtro-equipo-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.partido-equipos {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.partido-equipo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.partido-vs {
+  font-size: var(--t-menor);
+  font-weight: 400;
+  color: var(--texto-suave);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+@media (max-width: 640px) {
+  .partido-equipos {
+    gap: 8px;
+  }
+}

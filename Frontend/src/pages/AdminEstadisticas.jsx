@@ -1,10 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import {
   fetchMayoresCompradores,
   fetchEventosMasVendidos,
   fetchRecaudacionEventos,
 } from '../api/admin'
-import Navbar from '../components/Navbar'
+import ErrorBanner from '../components/ErrorBanner'
+import { formatearFecha, plata } from '../format'
+import Cargando from '../components/Cargando'
+import TablaScroll from '../components/TablaScroll'
 
 export default function AdminEstadisticas() {
   const [compradores, setCompradores] = useState([])
@@ -13,7 +16,7 @@ export default function AdminEstadisticas() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  useEffect(() => {
+  const traer = useCallback(() => (
     Promise.all([
       fetchMayoresCompradores(),
       fetchEventosMasVendidos(),
@@ -23,103 +26,83 @@ export default function AdminEstadisticas() {
         setCompradores(c)
         setEventos(e)
         setRecaudacion(r)
+        setError('')
       })
       .catch(err => setError(err.message))
       .finally(() => setLoading(false))
-  }, [])
+  ), [])
+
+  useEffect(() => { traer() }, [traer])
+
+  // El estado "cargando" se toca sólo acá: dentro del effect, un setState
+  // sincrónico dispara renders en cascada (react-hooks/set-state-in-effect).
+  function reintentar() {
+    setLoading(true)
+    setError('')
+    traer()
+  }
 
   return (
     <>
-        <Navbar />
-    <div className="page">
       <h1>Estadísticas</h1>
 
-      {loading && <p>Cargando...</p>}
-      {error && <p className="error">{error}</p>}
+      {loading && <Cargando />}
+      <ErrorBanner mensaje={error} onReintentar={reintentar} reintentando={loading} />
 
       {!loading && !error && (
         <>
-          <h2>Mayores compradores</h2>
+          <TablaScroll
+            id="tabla-compradores"
+            titulo="Mayores compradores"
+            vacio="No hay compradores para mostrar."
+            columnas={['Comprador', 'Email', 'Compras']}
+            filas={compradores}
+          >
+            {c => (
+              <tr key={c.mailCliente}>
+                <td>{c.nombre} {c.apellido}</td>
+                <td>{c.mailCliente}</td>
+                <td>{c.cantidadCompras}</td>
+              </tr>
+            )}
+          </TablaScroll>
 
-          {compradores.length === 0 ? (
-            <p>No hay compradores para mostrar.</p>
-          ) : (
-            <table>
-              <thead>
-                <tr>
-                  <th>Comprador</th>
-                  <th>Email</th>
-                  <th>Compras</th>
-                </tr>
-              </thead>
-              <tbody>
-                {compradores.map(c => (
-                  <tr key={c.mailCliente}>
-                    <td>{c.nombre} {c.apellido}</td>
-                    <td>{c.mailCliente}</td>
-                    <td>{c.cantidadCompras}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
+          <TablaScroll
+            id="tabla-eventos"
+            titulo="Eventos más vendidos"
+            vacio="No hay eventos con ventas para mostrar."
+            columnas={['Partido', 'Fecha', 'Entradas vendidas']}
+            filas={eventos}
+          >
+            {e => (
+              <tr key={e.idPartido}>
+                <td>{e.equipoLocal} vs {e.equipoVisitante}</td>
+                <td>{formatearFecha(e.fecha_hora)}</td>
+                <td>{e.entradasVendidas}</td>
+              </tr>
+            )}
+          </TablaScroll>
 
-          <h2>Eventos más vendidos</h2>
-
-          {eventos.length === 0 ? (
-            <p>No hay eventos con ventas para mostrar.</p>
-          ) : (
-            <table>
-              <thead>
-                <tr>
-                  <th>Partido</th>
-                  <th>Fecha</th>
-                  <th>Entradas vendidas</th>
-                </tr>
-              </thead>
-              <tbody>
-                {eventos.map(e => (
-                  <tr key={e.idPartido}>
-                    <td>{e.equipoLocal} vs {e.equipoVisitante}</td>
-                    <td>{new Date(e.fecha_hora).toLocaleString('es-UY')}</td>
-                    <td>{e.entradasVendidas}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-
-          <h2>Recaudación por evento</h2>
-
-          {recaudacion.length === 0 ? (
-            <p>No hay recaudación registrada.</p>
-          ) : (
-            <table>
-              <thead>
-                <tr>
-                  <th>Partido</th>
-                  <th>Entradas</th>
-                  <th>Subtotal</th>
-                  <th>Comisión</th>
-                  <th>Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recaudacion.map(r => (
-                  <tr key={r.idPartido}>
-                    <td>{r.equipoLocal} vs {r.equipoVisitante}</td>
-                    <td>{r.entradasVendidas}</td>
-                    <td>${Number(r.subtotal).toFixed(2)}</td>
-                    <td>${Number(r.comision).toFixed(2)}</td>
-                    <td>${Number(r.total).toFixed(2)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
+          <TablaScroll
+            id="tabla-recaudacion"
+            titulo="Recaudación por evento"
+            vacio="No hay recaudación registrada."
+            columnas={['Partido', 'Entradas', 'Subtotal', 'Comisión', 'Total']}
+            filas={recaudacion}
+          >
+            {r => (
+              <tr key={r.idPartido}>
+                <td>{r.equipoLocal} vs {r.equipoVisitante}</td>
+                <td>{r.entradasVendidas}</td>
+                <td>{plata(r.subtotal)}</td>
+                <td>{plata(r.comision)}</td>
+                <td>{plata(r.total)}</td>
+              </tr>
+            )}
+          </TablaScroll>
         </>
       )}
-    </div>
+
     </>
   )
 }

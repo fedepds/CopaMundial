@@ -1,6 +1,11 @@
 .chip-verificada {
-  background: #d4edda;
-  color: #155724;
+  background: var(--ok-fondo);
+  color: var(--ok-texto);
+}
+
+.telefono-nota {
+  font-size: var(--t-menor);
+  color: var(--texto-suave);
 }
 
 .telefono-item {
@@ -9,37 +14,58 @@
   justify-content: space-between;
   gap: 8px;
   padding: 8px 0;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--borde);
 }
 
+/* Era 28px acá y 32px en CompletarPerfil: el mismo control, dos medidas. Ahora
+   la caja sale de .btn-icono y las dos coinciden. */
 .telefono-item .telefono-remove {
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  margin: 0;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  background: #fff;
-  color: #374151;
-  line-height: 1;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: var(--r-chico);
+  background: var(--blanco);
+  color: var(--gris-700);
 }
 
 .telefono-item .telefono-remove:hover:not(:disabled) {
-  background: #111827;
-  border-color: #111827;
-  color: #fff;
+  background: var(--gris-900);
+  border-color: var(--gris-900);
+  color: var(--blanco);
 }
 
 .telefono-form {
-  flex-direction: row;
   margin-top: 12px;
+  gap: 6px;
 }
 
-.telefono-form input {
+.telefono-form label {
+  font-size: var(--t-menor);
+  font-weight: 600;
+  color: var(--gris-700);
+}
+
+.telefono-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.telefono-form-row input {
   flex: 1;
+  min-width: 180px;
 }
 
-.telefono-form button {
-  margin-top: 0;
+.telefono-form-row button {
   white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  /* El input pide 180px y el botón no parte el texto: a 375px entraban justos
+     y quedaban apretados contra los bordes. Mejor uno abajo del otro. */
+  .telefono-form-row input {
+    min-width: 100%;
+  }
+
+  .telefono-form-row button {
+    width: 100%;
+  }
 }
