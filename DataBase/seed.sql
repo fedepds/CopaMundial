@@ -6,8 +6,6 @@
 --   transferencias -> validaciones.
 -- ============================================================
 
-USE obligatorio;
-
 -- FK checks off solo para poder truncar tablas con dependencias circulares.
 SET FOREIGN_KEY_CHECKS = 0;
 TRUNCATE TABLE Funcionario_Valida_Entrada;

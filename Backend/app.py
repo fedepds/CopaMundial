@@ -77,7 +77,7 @@ def auth0_client():
         authorization_params={"scope": "openid profile email"},
         secret=session_secret,
         state_store=CookieStore(session_secret, "_a0_session", 259200, StateData),
-        transaction_store=CookieStore(session_secret, "_a0_tx", 300, TransactionData),
+        transaction_store=CookieStore(session_secret, "_a0_tx", 900, TransactionData),
     )
 
 

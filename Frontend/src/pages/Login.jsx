@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { getUser } from '../api/auth'
 import './Login.css'
 
-const API = 'http://localhost:8000'
+const API = "http://localhost:8000"
 
 const ERROR_MESSAGES = {
   sesion_invalida: 'La sesión recibida no es válida. Intentá de nuevo.',

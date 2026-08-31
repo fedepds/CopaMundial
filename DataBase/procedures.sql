@@ -8,8 +8,6 @@
 -- Re-ejecutable: cada CREATE PROCEDURE va precedido de su DROP.
 -- ============================================================
 
-USE obligatorio;
-
 DELIMITER $$
 
 -- ------------------------------------------------------------

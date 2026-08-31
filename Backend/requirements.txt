@@ -4,3 +4,4 @@ python-dotenv==1.1.0
 flask-cors==5.0.1
 flask-jwt-extended==4.7.1
 auth0-server-python==1.0.0b10
+gunicorn==23.0.0
