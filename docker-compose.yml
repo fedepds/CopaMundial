@@ -1,0 +1,41 @@
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: RoloRoot
+      MYSQL_DATABASE: CopaMundialDB
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./DataBase/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./DataBase/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - ./DataBase/procedures.sql:/docker-entrypoint-initdb.d/03-procedures.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pRoloRoot"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./Backend
+    env_file: ./Backend/.env
+    environment:
+
+      DB_NAME: CopaMundialDB
+      DB_PASSWORD: RoloRoot
+      APP_BASE_URL: http://localhost:8000
+      FRONTEND_URL: http://localhost:8080
+    ports:
+      - "8000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./Frontend
+    ports:
+      - "8080:80"
+
+volumes:
+  mysql_data:

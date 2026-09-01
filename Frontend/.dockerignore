@@ -1,0 +1,15 @@
+node_modules/
+dist/
+build/
+.git/
+.claude/
+.agents/
+.impeccable/
+CLAUDE.md
+PRODUCT.md
+skills-lock.json
+eslint.config.js
+.env
+.env.*
+!.env.example
+.DS_Store
